@@ -2,6 +2,8 @@
 
 First lesson: [Groq API example](01-groq-api/main.py).
 
+Next project: [Ticket sorter](ticket_sorter/README.md) — classify support tickets and compare prompts.
+
 From this folder, set up and run:
 
 ```bash
