@@ -1,3 +1,5 @@
 groq
 python-dotenv
 pydantic>=2,<3
+langchain
+langchain-groq
