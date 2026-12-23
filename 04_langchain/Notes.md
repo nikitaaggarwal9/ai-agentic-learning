@@ -58,3 +58,31 @@ For example, `response.content` reads the answer from the message object. The cu
 - `model.with_structured_output(TicketClassification, method="json_schema", strict=True)` prepares schema-based output; `invoke()` sends the request.
 - A successful call returns a validated Pydantic object. Access fields directly or use `model_dump()` to get a dictionary.
 - Valid structure does not guarantee a correct classification.
+
+## Tools and agents — parts 6–7
+
+- `@tool` turns a Python function into a LangChain tool; its docstring describes its purpose.
+- `bind_tools(TOOLS)` lets the model request tools. In part 6, Python reads `tool_calls`, selects a tool from the registry, and invokes it. This example prints the result without sending it back for a final answer.
+- `create_agent(model, tools=TOOLS)` manages the model/tool loop. Its result contains conversation messages; `result["messages"][-1].content` reads the last message.
+- The current stock and price tools use fixed dictionaries. Product names must match the singular keys, such as `laptop`; unknown names return zero.
+
+## Conversation memory — part 8
+
+- A checkpointer saves conversation state between agent calls.
+- Calls using the same `thread_id` share that conversation. Use a different ID for a separate conversation.
+- `InMemorySaver()` stores state only in the current process; it is lost when the program exits.
+
+## Async, streaming and batch — part 9
+
+- `ainvoke()` waits asynchronously for a complete response. `await` lets other async tasks progress while waiting.
+- `asyncio.gather()` runs independent calls concurrently and returns results in input order.
+- `stream()` and `astream()` deliver output in chunks; streaming does not necessarily reduce total response time.
+- `batch()` and `abatch()` process multiple inputs. `max_concurrency` limits simultaneous calls, not the total number of requests.
+- Agent streaming with `stream_mode="updates"` reports workflow updates. This example is currently commented out, as are synchronous streaming and batch.
+
+## Middleware — part 10
+
+- Middleware adds behavior around agent execution.
+- `ModelCallLimitMiddleware(run_limit=5)` limits model calls per run; `ToolCallLimitMiddleware(run_limit=4)` limits tool calls.
+- `PIIMiddleware("email", strategy="redact", apply_to_input=True)` redacts detected emails in input before model processing. It is not a guarantee that all sensitive data is removed.
+- Tracing records execution; evaluation measures quality. Both are mentioned in comments but are not implemented in this lesson.
