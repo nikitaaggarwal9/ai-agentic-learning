@@ -8,3 +8,8 @@
 - Agent from scratch: requested a Groq tool call for inventory; tool execution and calculations are next.
 - LangChain: added models, messages, prompt templates with history, runnable chains, and structured output. Fixed missing imports; latest lessons await live verification.
 - Milestone [05 — AI Customer Support Desk](05_ai_customer_support_desk/README.md): built tools, customer ownership checks, an agent with guardrails and refund approval, evaluation, and tracing. Direct assertions pass; live approval and guardrail coverage remain to do.
+- Milestone [06 — LangGraph](06_langgraph/Notes.md): created a basic graph to learn state, nodes, edges, compilation, and invocation.
+- LangGraph: added a state reducer example comparing score replacement with accumulating logs.
+- LangGraph: added conditional edges to route queries between billing and technical support.
+- LangGraph: added structured LLM classification with billing, technical, and general routing.
+- LangGraph: added an agent loop with MessagesState, ToolNode, and conditional tool routing.
