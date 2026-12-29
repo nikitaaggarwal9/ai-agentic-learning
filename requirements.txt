@@ -6,3 +6,15 @@ langchain-groq
 langgraph
 pytest
 langgraph-checkpoint-sqlite
+langchain-community
+pypdf
+beautifulsoup4
+langchain-text-splitters
+tiktoken
+langchain-experimental
+langchain-huggingface
+sentence-transformers
+numpy
+faiss-cpu
+chromadb
+langchain-chroma

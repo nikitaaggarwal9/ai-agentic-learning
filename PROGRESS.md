@@ -13,3 +13,6 @@
 - LangGraph: added conditional edges to route queries between billing and technical support.
 - LangGraph: added structured LLM classification with billing, technical, and general routing.
 - LangGraph: added an agent loop with MessagesState, ToolNode, and conditional tool routing.
+- Milestone [07 — Support Agent](07_support_agent/README.md): implemented model/tool loop, SQLite history, approval interrupts, and seven local tests. Mock order persistence and authentication remain outside scope.
+- Milestone [08 — RAG](08_rag/Notes.md): explored document loading, character/token/semantic splitting, embeddings, FAISS, and Chroma. Reviewed paths and main guards; full RAG answer generation remains to do.
+- RAG: added and ran character-based text splitting; the sample produces three chunks.

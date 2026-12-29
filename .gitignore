@@ -7,3 +7,5 @@ __pycache__/
 .DS_Store
 memory.db
 memory.db-*
+08_rag/faiss_index/
+08_rag/chroma_db/
