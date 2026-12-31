@@ -18,3 +18,7 @@ numpy
 faiss-cpu
 chromadb
 langchain-chroma
+rank-bm25
+langchain-classic
+ragas
+datasets

@@ -9,3 +9,5 @@ memory.db
 memory.db-*
 08_rag/faiss_index/
 08_rag/chroma_db/
+08_rag/chroma_rag_db/
+08_rag/rag_evaluation_results.csv

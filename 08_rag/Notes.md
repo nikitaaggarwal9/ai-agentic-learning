@@ -1,6 +1,6 @@
 # Milestone 08 — RAG revision notes
 
-RAG means retrieving relevant information and giving it to a model to help generate an answer. So far, we have explored loading, splitting, embeddings, and vector search. A complete retrieval-to-answer pipeline is not implemented yet.
+RAG means retrieving relevant information and giving it to a model to help generate an answer. We have progressed from loading and vector search to basic RAG, advanced retrieval, evaluation, and a bounded agentic workflow.
 
 ## 02 — Document loaders
 
@@ -61,16 +61,76 @@ A vector store connects embeddings to the original documents and metadata. Use t
 - Metadata filters restrict candidates: equality for one category, `$in` for alternatives, `$and` for multiple conditions.
 - The script demonstrates each filter with a separate search. Retrieval returns documents; it does not generate an answer.
 
+## 06 — Basic RAG
+
+File: `06_basic_rag.py`; shared setup: `rag_setup.py`.
+
+- Flow: question → retrieve policy chunks → format context → prompt → model → text answer.
+- `RunnablePassthrough()` preserves the question while the other branch retrieves context.
+- The prompt asks the model to use only context and admit missing information. This instruction is not a guarantee of correctness.
+- `rag_setup.py` holds the shared model, embeddings, policy loading, and Chroma setup so evaluation and agentic RAG use the same source.
+- The policy collection is synchronized on setup: current chunks replace their IDs and obsolete IDs are removed. The small lesson re-embeds chunks each time; this is not an optimized production ingestion pipeline.
+
+## 07 — Advanced retrieval
+
+File: `07_advanced_retrieval.py`. This uses separate motor examples, not the policy collection.
+
+| Concept | Revision note |
+| --- | --- |
+| BM25 | Lexical matching: useful for exact terms and product IDs. This example lowercases and splits on whitespace. |
+| Hybrid retrieval | Combines BM25 and semantic ranked results. Ensemble weights control reciprocal-rank contributions, not an average of raw similarity scores. |
+| MMR | Balances query relevance with diversity. `fetch_k` is the candidate pool; `k` is the returned count. |
+| Query rewriting | An LLM reformulates the search query while trying to preserve intent and identifiers. Inspect it for drift. |
+| Multi-query retrieval | Generates alternative queries, searches them, and combines unique results. It can increase model and retrieval work. |
+| Cross-encoder reranking | Scores question-document pairs after retrieval; higher scores rank first here. Scores are not guaranteed probabilities. |
+
+The script prints each approach separately. Retrieval quality depends on the corpus; reranking cannot recover documents that were never retrieved.
+
+## 08 — RAG evaluation
+
+File: `08_rag_evaluation.py`.
+
+- Four labelled questions supply reference answers from the policy.
+- For each question, capture `user_input`, `retrieved_contexts`, generated `response`, and `reference` in an `EvaluationDataset`.
+- Generate with the exact documents recorded for evaluation, rather than retrieving again and possibly scoring different context.
+
+| Metric | What it estimates |
+| --- | --- |
+| Faithfulness | Whether answer claims are supported by retrieved context. |
+| Response relevancy | Whether the answer addresses the question. |
+| Context precision with reference | Whether useful retrieved chunks are ranked ahead of less useful ones. |
+| Context recall | How much information needed for the reference answer appears in retrieved context. |
+
+Groq is explicitly wrapped as the judge and local HuggingFace embeddings supply embedding-based metrics. One evaluation worker reduces concurrency; it does not remove rate limits. The same model generates and judges, so scores are not independent proof of quality.
+
+Results are saved to `rag_evaluation_results.csv`. Failed metric calls raise errors instead of silently producing missing scores. Four examples are a learning check, not a robust benchmark. Ragas 0.4.4 still supports these legacy metric/wrapper APIs but emits deprecation warnings; migration is a future version-specific step.
+
+## 09 — Agentic RAG
+
+File: `09_agentic_rag.py`.
+
+Flow: router → retrieve → grade documents → generate → verify answer → finish.
+
+- Greetings/small talk can route to a fixed direct answer without retrieval.
+- Irrelevant retrieved documents are filtered by an LLM grader.
+- If no useful context is found, rewrite the search query and retrieve again.
+- If an answer is judged unsupported, rewrite/retrieve again instead of immediately returning it.
+- `attempts` counts retrieval rounds; after three rounds the workflow uses a fallback when needed.
+- LLM graders can make mistakes: “grounded” means the judge accepted the answer, not that factual correctness is proven.
+- `build_graph(model, retriever)` accepts dependencies so paths can be checked with simulated responses.
+- Streaming reports completed nodes from one execution; running both `invoke()` and `stream()` would execute the workflow twice.
+
 ## Run and current limits
 
 From the project root:
 
 ```bash
 source .venv/bin/activate
-python 08_rag/02_document_loaders.py
-python 08_rag/03_text_splitting.py
+python 08_rag/06_basic_rag.py
 ```
 
-Replace the filename for other lessons. Each script has a main guard, so importing it does not start its demo. Embedding lessons may download model files on first use; tiktoken may fetch tokenizer data. Vector indexes are generated locally and excluded from Git.
+Type `exit` or `quit` to stop the basic chat. Replace the filename for other lessons. Main guards prevent demos from running on import. Paths resolve relative to this folder. Embedding/reranking models and tokenizer data may download on first use.
 
-Only policy text is available. PDF/CSV/web loading, a complete RAG answer chain, and retrieval-quality evaluation remain future steps. Similarity results and chunk boundaries depend on the model, text, and settings.
+Lessons 06–09 make live model calls when run; evaluation and agentic RAG can make many calls and send configured traces. Generated databases, indexes, and evaluation CSVs are ignored by Git. Only policy text is supplied; PDF/CSV/web alternatives remain examples. Live end-to-end scores and retrieval quality have not been verified by this review.
+
+References: [Ragas 0.4.4 evaluation](https://docs.ragas.io/en/v0.4.4/getstarted/rag_eval/).
