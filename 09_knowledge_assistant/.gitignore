@@ -1,0 +1,6 @@
+chroma_db/
+memory.db
+*.db-wal
+*.db-shm
+.env
+__pycache__/

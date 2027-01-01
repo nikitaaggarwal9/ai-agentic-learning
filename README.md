@@ -4,6 +4,8 @@ First lesson: [Groq API example](01-groq-api/main.py).
 
 Next project: [Ticket sorter](ticket_sorter/README.md) — classify support tickets and compare prompts.
 
+Current checkpoint: [Knowledge Assistant](09_knowledge_assistant/README.md) — multi-document RAG with citations and conversation memory.
+
 From this folder, set up and run:
 
 ```bash

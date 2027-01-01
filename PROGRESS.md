@@ -16,3 +16,4 @@
 - Milestone [07 — Support Agent](07_support_agent/README.md): implemented model/tool loop, SQLite history, approval interrupts, and seven local tests. Mock order persistence and authentication remain outside scope.
 - Milestone [08 — RAG](08_rag/Notes.md): explored document loading, character/token/semantic splitting, embeddings, FAISS, and Chroma. Added basic RAG, advanced retrieval, Ragas evaluation, and agentic routing/grading with bounded retries. Shared setup, paths, and import guards reviewed; live evaluation remains unverified.
 - RAG: added and ran character-based text splitting; the sample produces three chunks.
+- Milestone [09 — Knowledge Assistant](09_knowledge_assistant/README.md): added four source documents, ingestion, hybrid/reranked retrieval, cited answers, graph verification, and SQLite chat memory. README records run instructions and known retry/index limitations; evaluation and tests remain placeholders.
